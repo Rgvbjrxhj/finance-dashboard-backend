@@ -1,0 +1,117 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Records | Finance Command Center{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Finance Records</p>
+        <h2>
+            {% if request.user.role == 'viewer' %}Read-only transactions and entries
+            {% elif request.user.role == 'analyst' %}Transactions and entries for analysis
+            {% else %}Transactions and entries management{% endif %}
+        </h2>
+    </div>
+    {% if can_manage_records %}
+    <a href="{% url 'record-create' %}" class="button-link">Add record</a>
+    {% endif %}
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h3>Role access</h3>
+    </div>
+    {% if request.user.role == 'viewer' %}
+    <p>You can view and filter records, but you cannot create, edit, or archive them.</p>
+    {% elif request.user.role == 'analyst' %}
+    <p>You can view and analyze records with filters, but record maintenance stays with admins.</p>
+    {% else %}
+    <p>You have full finance record control, including create, update, and archive actions.</p>
+    {% endif %}
+</section>
+
+<section class="card filter-card">
+    <form method="get" class="filter-grid">
+        <label>
+            <span>Type</span>
+            <select name="record_type">
+                <option value="">All</option>
+                <option value="income" {% if filters.record_type == 'income' %}selected{% endif %}>Income</option>
+                <option value="expense" {% if filters.record_type == 'expense' %}selected{% endif %}>Expense</option>
+            </select>
+        </label>
+        <label>
+            <span>Category</span>
+            <select name="category">
+                <option value="">All</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if filters.category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Start date</span>
+            <input type="date" name="start_date" value="{{ filters.start_date }}">
+        </label>
+        <label>
+            <span>End date</span>
+            <input type="date" name="end_date" value="{{ filters.end_date }}">
+        </label>
+        <label>
+            <span>Sort by</span>
+            <select name="sort">
+                <option value="">Default</option>
+                {% for value, label in sort_options %}
+                <option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="wide">
+            <span>Search records</span>
+            <input type="text" name="search" value="{{ filters.search }}" placeholder="Notes, category, owner, record id">
+        </label>
+        <button type="submit">Apply filters</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Notes</th>
+                    <th>Owner</th>
+                    {% if can_manage_records %}<th>Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.entry_date }}</td>
+                    <td>{{ record.get_record_type_display }}</td>
+                    <td>{{ record.category.name }}</td>
+                    <td>Rs. {{ record.amount }}</td>
+                    <td>{{ record.notes|default:"-" }}</td>
+                    <td>{{ record.owner.get_full_name|default:record.owner.username|default:"Unassigned" }}</td>
+                    {% if can_manage_records %}
+                    <td class="actions">
+                        <a href="{% url 'record-update' record.pk %}">Edit</a>
+                        <a href="{% url 'record-delete' record.pk %}">Archive</a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No records matched your filters.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "finance/pagination.html" with page_obj=page_obj %}
+</section>
+{% endblock %}

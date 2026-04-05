@@ -1,0 +1,108 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Analyst Dashboard | Finance Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Analyst Dashboard</p>
+        <h2>Financial analysis and reporting</h2>
+        <p>Inspect trends, compare categories, and move into record-level analysis without administrative controls.</p>
+    </div>
+    <div class="hero-meta">
+        <div><strong>{{ category_count }}</strong><span>Categories</span></div>
+        <div><strong>{{ monthly_trend_points }}</strong><span>Trend points</span></div>
+        <div><strong>Analysis</strong><span>Permissions</span></div>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card income">
+        <span>Total Income</span>
+        <strong>Rs. {{ summary.total_income }}</strong>
+    </article>
+    <article class="stat-card expense">
+        <span>Total Expenses</span>
+        <strong>Rs. {{ summary.total_expenses }}</strong>
+    </article>
+    <article class="stat-card balance">
+        <span>Net Balance</span>
+        <strong>Rs. {{ summary.net_balance }}</strong>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="card">
+        <div class="section-header">
+            <h3>Monthly trend</h3>
+            <a href="{% url 'record-list' %}">Open records</a>
+        </div>
+        <canvas id="trendChart"></canvas>
+    </article>
+    <article class="card">
+        <div class="section-header">
+            <h3>Income vs expenses</h3>
+        </div>
+        <p class="chart-note">A quick view of how inflow compares with outflow.</p>
+        <div class="chart-panel">
+            <canvas id="pieChart"></canvas>
+            <div class="chart-empty" id="pieChart-empty">
+                <strong>No finance data yet</strong>
+                <span>Once user transactions are added, this chart will show the current mix.</span>
+            </div>
+        </div>
+    </article>
+    <article class="card full-width">
+        <div class="section-header">
+            <h3>Category totals</h3>
+        </div>
+        <p class="chart-note">Compare where the largest amounts are being recorded by category.</p>
+        <div class="chart-panel">
+            <canvas id="barChart"></canvas>
+            <div class="chart-empty" id="barChart-empty">
+                <strong>No category totals yet</strong>
+                <span>This panel fills in automatically after user income or expense records are added.</span>
+            </div>
+        </div>
+    </article>
+    <article class="card full-width">
+        <div class="section-header">
+            <h3>Recent activity</h3>
+            <a href="{% url 'record-list' %}">Analyze records</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in recent_records %}
+                    <tr>
+                        <td>{{ record.owner.get_full_name|default:record.owner.username|default:"Unassigned" }}</td>
+                        <td>{{ record.entry_date }}</td>
+                        <td>{{ record.get_record_type_display }}</td>
+                        <td>{{ record.category.name }}</td>
+                        <td>Rs. {{ record.amount }}</td>
+                        <td>{{ record.notes|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">No financial records available yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{{ summary.monthly_trends|json_script:"trend-data" }}
+{{ summary.category_totals|json_script:"bar-data" }}
+{{ summary.income_expense_breakdown|json_script:"pie-data" }}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Archive Record | Finance Command Center{% endblock %}
+
+{% block content %}
+<section class="card form-card narrow">
+    <p class="eyebrow">Admin Action</p>
+    <h2>Archive record</h2>
+    <p>This keeps reporting history safe while removing the record from active listings.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Confirm archive</button>
+        <a href="{% url 'record-list' %}" class="ghost-link">Cancel</a>
+    </form>
+</section>
+{% endblock %}

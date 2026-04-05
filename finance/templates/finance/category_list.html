@@ -1,0 +1,88 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Categories | Finance Command Center{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Category Control</p>
+        <h2>Categories</h2>
+        <p>Use clear income and expense categories so admins can assign transactions quickly and review them with less confusion.</p>
+    </div>
+    <a href="{% url 'category-create' %}" class="button-link">Add category</a>
+</section>
+
+<section class="card filter-card">
+    <form method="get" class="filter-grid">
+        <label>
+            <span>Type</span>
+            <select name="category_type">
+                <option value="">All</option>
+                {% for category_type in category_types %}
+                <option value="{{ category_type.value }}" {% if filters.category_type == category_type.value %}selected{% endif %}>{{ category_type.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Status</span>
+            <select name="status">
+                <option value="">All</option>
+                <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if filters.status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </label>
+        <label>
+            <span>Search</span>
+            <input type="text" name="search" value="{{ filters.search }}" placeholder="Category name">
+        </label>
+        <button type="submit">Filter categories</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Usage</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td>{{ category.get_category_type_display }}</td>
+                    <td>{{ category.description|default:"-" }}</td>
+                    <td>{{ category.usage_count }}</td>
+                    <td>
+                        <span class="status {% if category.is_active %}active{% else %}inactive{% endif %}">
+                            {% if category.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ category.created_at|date:"Y-m-d" }}</td>
+                    <td class="actions">
+                        <a href="{% url 'category-update' category.pk %}">Edit</a>
+                        <a href="{% url 'category-toggle-status' category.pk %}">{% if category.is_active %}Deactivate{% else %}Activate{% endif %}</a>
+                        <form method="post" action="{% url 'category-delete' category.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="ghost-button">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No categories found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "finance/pagination.html" with page_obj=page_obj %}
+</section>
+{% endblock %}

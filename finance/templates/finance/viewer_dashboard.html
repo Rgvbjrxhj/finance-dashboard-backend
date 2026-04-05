@@ -1,0 +1,123 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Viewer Dashboard | Finance Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Viewer Dashboard</p>
+        <h2>Read-only finance visibility</h2>
+        <p>Track finance health, recent activity, and top-level balances without any editing privileges.</p>
+    </div>
+    <div class="hero-meta">
+        <div><strong>{{ category_count }}</strong><span>Categories</span></div>
+        <div><strong>{{ recent_activity_count }}</strong><span>Recent items</span></div>
+        <div><strong>Read Only</strong><span>Permissions</span></div>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card income">
+        <span>Total Income</span>
+        <strong>Rs. {{ summary.total_income }}</strong>
+    </article>
+    <article class="stat-card expense">
+        <span>Total Expenses</span>
+        <strong>Rs. {{ summary.total_expenses }}</strong>
+    </article>
+    <article class="stat-card balance">
+        <span>Net Balance</span>
+        <strong>Rs. {{ summary.net_balance }}</strong>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="card">
+        <div class="section-header">
+            <h3>Your income vs expenses</h3>
+            <a href="{% url 'record-list' %}">Open records</a>
+        </div>
+        <p class="chart-note">A clean split between the income and expenses assigned to you.</p>
+        <div class="chart-panel">
+            <canvas id="pieChart"></canvas>
+            <div class="chart-empty" id="pieChart-empty">
+                <strong>No records assigned yet</strong>
+                <span>Your chart will appear after an admin adds your income or expense entries.</span>
+            </div>
+        </div>
+    </article>
+    <article class="card prediction-card">
+        <div class="section-header">
+            <h3>Next month prediction</h3>
+            <span>{{ summary.prediction.month }}</span>
+        </div>
+        <p>Based on your last {{ summary.prediction.basis_points }} month{{ summary.prediction.basis_points|pluralize }} of activity.</p>
+        <div class="prediction-grid">
+            <div>
+                <span>Predicted income</span>
+                <strong>Rs. {{ summary.prediction.income }}</strong>
+            </div>
+            <div>
+                <span>Predicted expense</span>
+                <strong>Rs. {{ summary.prediction.expense }}</strong>
+            </div>
+            <div>
+                <span>Expected net</span>
+                <strong class="{% if summary.prediction.status == 'surplus' %}text-success{% else %}text-danger{% endif %}">
+                    Rs. {{ summary.prediction.net_balance }}
+                </strong>
+            </div>
+        </div>
+    </article>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h3>Allowed actions</h3>
+        <a href="{% url 'record-list' %}">Open records</a>
+    </div>
+    <div class="role-focus">
+        <ul>
+            <li>See only your assigned income and expense records.</li>
+            <li>Open the records page in read-only mode.</li>
+            <li>No create, edit, archive, or user-management actions.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="card full-width">
+    <div class="section-header">
+        <h3>Recent activity</h3>
+        <a href="{% url 'record-list' %}">View records</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in recent_records %}
+                <tr>
+                    <td>{{ record.entry_date }}</td>
+                    <td>{{ record.get_record_type_display }}</td>
+                    <td>{{ record.category.name }}</td>
+                    <td>Rs. {{ record.amount }}</td>
+                    <td>{{ record.notes|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No financial records available yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{{ summary.income_expense_breakdown|json_script:"pie-data" }}
+{% endblock %}

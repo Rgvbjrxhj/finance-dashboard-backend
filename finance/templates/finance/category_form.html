@@ -1,0 +1,27 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Category Form | Finance Command Center{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Category Control</p>
+        <h2>{% if object %}Update{% else %}Create{% endif %} category</h2>
+    </div>
+</section>
+
+<section class="card form-card">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+        <label class="{% if field.name == 'description' %}wide{% endif %}">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<small class="error-text">{{ field.errors|join:", " }}</small>{% endif %}
+        </label>
+        {% endfor %}
+        <button type="submit">{% if object %}Save category{% else %}Create category{% endif %}</button>
+    </form>
+</section>
+{% endblock %}

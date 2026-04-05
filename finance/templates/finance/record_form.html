@@ -1,0 +1,68 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Record Form | Finance Command Center{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Admin Action</p>
+        <h2>{% if object %}Update{% else %}Create{% endif %} financial record</h2>
+    </div>
+</section>
+
+<section class="card form-card">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+        <label class="{% if field.name == 'notes' %}wide{% endif %}">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<small class="error-text">{{ field.errors|join:", " }}</small>{% endif %}
+        </label>
+        {% endfor %}
+        <button type="submit">{% if object %}Save changes{% else %}Create record{% endif %}</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const typeField = document.getElementById("id_record_type");
+        const categoryField = document.getElementById("id_category");
+        if (!typeField || !categoryField) {
+            return;
+        }
+
+        const options = Array.from(categoryField.options).map((option) => ({
+            value: option.value,
+            text: option.text,
+            selected: option.selected,
+            type: option.dataset.categoryType || "",
+        }));
+
+        function syncCategories() {
+            const selectedType = typeField.value;
+            const currentValue = categoryField.value;
+
+            categoryField.innerHTML = "";
+            options.forEach((option) => {
+                if (!option.value || !selectedType || option.type === selectedType) {
+                    const element = document.createElement("option");
+                    element.value = option.value;
+                    element.textContent = option.text;
+                    element.dataset.categoryType = option.type;
+                    if (option.value === currentValue) {
+                        element.selected = true;
+                    }
+                    categoryField.appendChild(element);
+                }
+            });
+        }
+
+        typeField.addEventListener("change", syncCategories);
+        syncCategories();
+    }());
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Portals | Finance Dashboard</title>
+    <link rel="stylesheet" href="{% static 'finance/styles.css' %}">
+</head>
+<body class="login-body">
+    <section class="portal-shell">
+        <div class="login-brand">
+            <p class="eyebrow">Finance Dashboard</p>
+            <h1>Select your role portal</h1>
+            <p>Use the correct access point for your responsibilities. Viewer and analyst have signup portals. Admin access is login only.</p>
+        </div>
+        <div class="portal-grid">
+            <article class="card">
+                <p class="eyebrow">Viewer</p>
+                <h2>Read-only finance access</h2>
+                <p>For users who need dashboard visibility and record viewing without changing data.</p>
+                <a href="{% url 'viewer-login' %}" class="button-link">Viewer login</a>
+                <p><a href="{% url 'viewer-signup' %}">Viewer signup</a></p>
+            </article>
+            <article class="card">
+                <p class="eyebrow">Analyst</p>
+                <h2>Analysis and reporting</h2>
+                <p>For users who review trends, compare categories, and inspect finance records.</p>
+                <a href="{% url 'analyst-login' %}" class="button-link">Analyst login</a>
+                <p><a href="{% url 'analyst-signup' %}">Analyst signup</a></p>
+            </article>
+            <article class="card">
+                <p class="eyebrow">Admin</p>
+                <h2>Administration and access control</h2>
+                <p>For the superuser and administrators handling record control and user permissions.</p>
+                <a href="{% url 'admin-login' %}" class="button-link">Admin login</a>
+                <p>No signup for admin accounts.</p>
+            </article>
+        </div>
+    </section>
+</body>
+</html>

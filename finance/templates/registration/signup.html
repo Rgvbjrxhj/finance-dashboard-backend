@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ portal.label }} Sign Up | Finance Dashboard</title>
+    <link rel="stylesheet" href="{% static 'finance/styles.css' %}">
+</head>
+<body class="login-body">
+    <section class="login-panel">
+        <div class="login-brand">
+            <p class="eyebrow">{{ portal.label }} Portal</p>
+            <h1>Create a {{ portal.label|lower }} account</h1>
+            <p>{{ portal.description }}</p>
+            <p><a href="{% url 'login' %}">Back to portal selection</a></p>
+        </div>
+        <form method="post" class="card">
+            {% csrf_token %}
+            <h2>{{ portal.label }} sign up</h2>
+            {% for field in form %}
+            <label>
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% if field.errors %}<small class="error-text">{{ field.errors|join:", " }}</small>{% endif %}
+            </label>
+            {% endfor %}
+            <button type="submit">Create account</button>
+            {% if portal_role == 'viewer' %}
+            <p>Already have a viewer account? <a href="{% url 'viewer-login' %}">Login</a></p>
+            {% elif portal_role == 'analyst' %}
+            <p>Already have an analyst account? <a href="{% url 'analyst-login' %}">Login</a></p>
+            {% endif %}
+        </form>
+    </section>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ portal.label }} Login | Finance Dashboard</title>
+    <link rel="stylesheet" href="{% static 'finance/styles.css' %}">
+</head>
+<body class="login-body">
+    <section class="login-panel">
+        <div class="login-brand">
+            <p class="eyebrow">{{ portal.label }} Portal</p>
+            <h1>{{ portal.title }}</h1>
+            <p>{{ portal.description }}</p>
+            <p><a href="{% url 'login' %}">Switch portal</a></p>
+        </div>
+        <form method="post" class="card">
+            {% csrf_token %}
+            <h2>{{ portal.label }} sign in</h2>
+            <p>{{ portal.subtitle }}</p>
+            {% if form.errors %}
+            <div class="message danger">Invalid credentials or wrong portal selection.</div>
+            {% endif %}
+            {% for field in form %}
+            <label>
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% if field.errors %}<small class="error-text">{{ field.errors|join:", " }}</small>{% endif %}
+            </label>
+            {% endfor %}
+            <button type="submit">Login</button>
+            {% if portal_role == 'viewer' %}
+            <p>{{ portal.signup_message }} <a href="{% url 'viewer-signup' %}">Create viewer account</a></p>
+            {% elif portal_role == 'analyst' %}
+            <p>{{ portal.signup_message }} <a href="{% url 'analyst-signup' %}">Create analyst account</a></p>
+            {% endif %}
+        </form>
+    </section>
+</body>
+</html>

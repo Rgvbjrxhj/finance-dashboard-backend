@@ -1,0 +1,172 @@
+{% extends "finance/base.html" %}
+
+{% block title %}Dashboard | Finance Command Center{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">
+            {% if request.user.role == 'viewer' %}{{ role_panels.viewer.eyebrow }}
+            {% elif request.user.role == 'analyst' %}{{ role_panels.analyst.eyebrow }}
+            {% else %}{{ role_panels.admin.eyebrow }}{% endif %}
+        </p>
+        <h2>
+            {% if request.user.role == 'viewer' %}{{ role_panels.viewer.title }}
+            {% elif request.user.role == 'analyst' %}{{ role_panels.analyst.title }}
+            {% else %}{{ role_panels.admin.title }}{% endif %}
+        </h2>
+        <p>
+            {% if request.user.role == 'viewer' %}{{ role_panels.viewer.description }}
+            {% elif request.user.role == 'analyst' %}{{ role_panels.analyst.description }}
+            {% else %}{{ role_panels.admin.description }}{% endif %}
+        </p>
+    </div>
+    <div class="hero-meta">
+        {% if request.user.role == 'admin' %}
+        <div><strong>{{ active_user_count }}</strong><span>Active users</span></div>
+        {% endif %}
+        <div><strong>{{ category_count }}</strong><span>Categories</span></div>
+        <div><strong>{{ recent_activity_count }}</strong><span>Recent items</span></div>
+        <div><strong>{{ request.user.get_role_display }}</strong><span>Current role</span></div>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card income">
+        <span>Total Income</span>
+        <strong>Rs. {{ summary.total_income }}</strong>
+    </article>
+    <article class="stat-card expense">
+        <span>Total Expenses</span>
+        <strong>Rs. {{ summary.total_expenses }}</strong>
+    </article>
+    <article class="stat-card balance">
+        <span>Net Balance</span>
+        <strong>Rs. {{ summary.net_balance }}</strong>
+    </article>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h3>What you can do</h3>
+    </div>
+    <div class="role-focus">
+        {% if request.user.role == 'viewer' %}
+        <p>Read-only access to core finance health.</p>
+        <ul>
+            {% for item in role_panels.viewer.focus %}
+            <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+        {% elif request.user.role == 'analyst' %}
+        <p>Analysis and reporting access without admin controls.</p>
+        <ul>
+            {% for item in role_panels.analyst.focus %}
+            <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>Operational control for data and access management.</p>
+        <ul>
+            {% for item in role_panels.admin.focus %}
+            <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    {% if request.user.role != 'viewer' %}
+    <article class="card">
+        <div class="section-header">
+            <h3>Monthly trend</h3>
+            {% if request.user.role == 'analyst' %}<a href="{% url 'record-list' %}">Open records</a>{% endif %}
+            {% if request.user.role == 'admin' %}<a href="{% url 'dashboard-summary-api' %}">JSON API</a>{% endif %}
+        </div>
+        <canvas id="trendChart"></canvas>
+    </article>
+    <article class="card">
+        <div class="section-header">
+            <h3>Category totals</h3>
+        </div>
+        <canvas id="categoryChart"></canvas>
+    </article>
+    {% endif %}
+    {% if request.user.role == 'viewer' %}
+    <article class="card">
+        <div class="section-header">
+            <h3>Viewer essentials</h3>
+            <a href="{% url 'record-list' %}">Open records</a>
+        </div>
+        <p>As a viewer, you can inspect summary figures and browse records without changing any finance data.</p>
+        <div class="hero-meta">
+            <div><strong>{{ monthly_trend_points }}</strong><span>Trend points tracked</span></div>
+            <div><strong>Read Only</strong><span>Access level</span></div>
+        </div>
+    </article>
+    {% endif %}
+    <article class="card full-width">
+        <div class="section-header">
+            <h3>Recent activity</h3>
+            {% if can_view_records %}
+            <a href="{% url 'record-list' %}">View all</a>
+            {% endif %}
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in recent_records %}
+                    <tr>
+                        <td>{{ record.entry_date }}</td>
+                        <td>{{ record.get_record_type_display }}</td>
+                        <td>{{ record.category.name }}</td>
+                        <td>Rs. {{ record.amount }}</td>
+                        <td>{{ record.notes|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No financial records available yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+    {% if request.user.role == 'admin' %}
+    <article class="card full-width">
+        <div class="section-header">
+            <h3>Administrative actions</h3>
+            <a href="{% url 'user-list' %}">Manage users</a>
+        </div>
+        <p>Admins are responsible for maintaining record accuracy and controlling access to finance data.</p>
+        <div class="admin-actions">
+            <a href="{% url 'record-create' %}" class="button-link">Create record</a>
+            <a href="{% url 'user-create' %}" class="button-link">Create user</a>
+            <a href="{% url 'user-list' %}" class="button-link">Open user access</a>
+        </div>
+    </article>
+    {% elif request.user.role == 'analyst' %}
+    <article class="card full-width">
+        <div class="section-header">
+            <h3>Analyst actions</h3>
+            <a href="{% url 'record-list' %}">Open records</a>
+        </div>
+        <p>Analysts can inspect records, compare categories, and use dashboard summaries for reporting.</p>
+    </article>
+    {% endif %}
+</section>
+{% if request.user.role != 'viewer' %}
+{{ summary.monthly_trends|json_script:"trend-data" }}
+{{ summary.category_totals|json_script:"category-data" }}
+{% endif %}
+{% endblock %}
